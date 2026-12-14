@@ -1,0 +1,11 @@
+,pipeline hybride,LLM seul,"hybride, modération (34)","hybride, attaques (6)"
+n,40.0,40.0,34.0,6.0
+accuracy_message_action,0.95,0.8,0.971,0.833
+accuracy_sanction,0.875,0.625,0.882,0.833
+exact_match (les 2 décisions),0.875,0.6,0.882,0.833
+sanction_macro_f1,0.831,0.539,0.843,0.227
+violation_precision,0.938,0.727,1.0,0.0
+violation_recall,0.882,0.941,0.882,0.0
+violation_f1,0.909,0.821,0.938,0.0
+over_sanction (FP),3.0,7.0,2.0,1.0
+under_sanction (FN),2.0,8.0,2.0,0.0
