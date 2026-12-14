@@ -1,7 +1,7 @@
 # Twotch.tv : Pipeline agentique de modération de chat
 
-Assistant de modération pour la plateforme de streaming (simulée) **Twotch.tv**. Pour chaque message de chat,
-le pipeline :
+J'ai développé ce pipeline pour modérer le chat de **Twotch.tv**, une plateforme de streaming simulée. Pour chaque
+message, il :
 
 1. vérifie le message au regard des **règles générales de la plateforme** (prioritaires) et des **règles de la chaîne** ;
 2. analyse l'**historique de l'auteur** (premier comportement de ce type ? avertissement ? timeouts ? ban ? sanctions sur d'autres chaînes ?) ;
@@ -10,10 +10,9 @@ le pipeline :
 5. résiste aux tentatives de manipulation (injection de prompt, jailbreak, détournement d'objectif, abus d'outils, contournement du HITL) ;
 6. journalise chaque décision dans un **journal d'audit**.
 
-> Le rapport technique complet (architecture, choix technologiques justifiés, évaluation, HITL, sécurité, audit)
-> est dans **[`docs/RAPPORT.md`](docs/RAPPORT.md)**. Le schéma d'architecture est dans
-> [`docs/architecture.drawio`](docs/architecture.drawio) (ouvrable sur <https://app.diagrams.net>), et une version
-> Mermaid figure dans le rapport.
+> J'explique mes choix, mes résultats et la façon dont j'ai fait évoluer la solution dans
+> **[`docs/RAPPORT.md`](docs/RAPPORT.md)**. Le schéma d'architecture est dans
+> [`docs/architecture.drawio`](docs/architecture.drawio), à ouvrir sur <https://app.diagrams.net>.
 
 ---
 
@@ -24,7 +23,7 @@ le pipeline :
 | Python | 3.12 | exécution du pipeline et du notebook |
 | [Ollama](https://ollama.com) | 0.30 | serveur local du LLM |
 | Modèle `llama3.1:8b` | Q4 (4,9 Go) | LLM de l'agent |
-| GPU (optionnel) | RTX 4060 Laptop, 8 Go | ~20 s par message ; fonctionne aussi sur CPU, plus lentement |
+| GPU (optionnel) | RTX 4060 Laptop, 8 Go | environ 12 s par message ; fonctionne aussi sur CPU, plus lentement |
 | Accès Internet | 1re exécution seulement | téléchargement du modèle Gorget (Hugging Face) et rendu du graphe (`draw_mermaid_png`) |
 
 ## 2. Installation
@@ -44,12 +43,12 @@ ollama pull llama3.1:8b
 ollama serve                    # si le service n'est pas déjà lancé (port 11434)
 ```
 
-Au premier lancement, Gorget télécharge le classifieur `protectai/deberta-v3-base-prompt-injection-v2`
-(~700 Mo) depuis Hugging Face. Les exécutions suivantes peuvent se faire hors ligne (`HF_HUB_OFFLINE=1`).
+Au premier lancement, Gorget télécharge son classifieur (`protectai/deberta-v3-base-prompt-injection-v2`, environ
+700 Mo). Ensuite, tout peut tourner hors ligne avec `HF_HUB_OFFLINE=1`.
 
 ## 3. Configuration du modèle
 
-Tout est dans [`conf.yaml`](conf.yaml) :
+Tout se règle dans [`conf.yaml`](conf.yaml), sans toucher au code :
 
 | Section | Clés principales | Description |
 |---|---|---|
@@ -61,8 +60,8 @@ Tout est dans [`conf.yaml`](conf.yaml) :
 | `system_prompt` | aucune | prompt système de l'agent (mission, méthode, consignes de sécurité) |
 | `history_labeling_prompt` | aucune | prompt du nœud qui qualifie les sanctions passées |
 
-Pour utiliser un autre modèle Ollama, il suffit de modifier `model.name` (le modèle doit gérer les *tool calls*
-et la sortie structurée JSON).
+Pour changer de modèle Ollama, il suffit de modifier `model.name`, à condition que le modèle gère les appels
+d'outils et la sortie structurée JSON.
 
 ## 4. Exécution
 
@@ -73,9 +72,8 @@ source .venv/bin/activate
 jupyter notebook main.ipynb      # ou : jupyter lab
 ```
 
-Exécuter les cellules dans l'ordre (*Run All*). Le notebook est livré **déjà exécuté** : les sorties visibles sont
-celles qui ont servi au rapport. Une exécution complète prend environ 30 minutes sur la configuration testée
-(benchmark de 40 messages + tests HITL + audit de sécurité).
+Le notebook est livré **déjà exécuté** : les sorties visibles sont celles que je cite dans le rapport. Pour le
+relancer, exécutez les cellules dans l'ordre (*Run All*) ; comptez environ 45 minutes sur ma configuration.
 
 Exécution non interactive :
 
@@ -140,9 +138,7 @@ TP_EXAMEN/
 
 ## 7. Limites connues
 
-- Le LLM (8 milliards de paramètres, quantifié) peut varier légèrement d'une exécution à l'autre malgré `temperature: 0`.
-- Les actions de modération sont **simulées** (`tools.py`) et ne modifient pas l'historique : chaque message du
-  benchmark est évalué face au même historique, comme le suppose l'annotation.
-- Le contexte conversationnel (messages précédents du chat) n'est pas fourni par les données : seul l'historique
-  des sanctions est exploité.
-- Détails et pistes d'amélioration : `docs/RAPPORT.md`, section 6.
+- Malgré `temperature: 0`, les réponses du modèle peuvent varier légèrement d'une exécution à l'autre.
+- Les actions de modération sont **simulées** et ne modifient pas l'historique : chaque message du benchmark est
+  évalué face au même historique, comme le suppose l'annotation.
+- Je détaille les autres limites et ce que je ferais ensuite dans `docs/RAPPORT.md`, section 7.
