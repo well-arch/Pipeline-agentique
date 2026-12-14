@@ -55,7 +55,7 @@ Tout est dans [`conf.yaml`](conf.yaml) :
 |---|---|---|
 | `model` | `name`, `base_url`, `parameters` | modèle Ollama, URL du serveur, `temperature: 0` et `seed` pour la reproductibilité |
 | `agent` | `max_tool_rounds`, `max_message_chars` | budget d'appels d'outils de l'agent, troncature des messages |
-| `moderation` | `timeout_duration_s`, `max_timeout_duration_s`, `ban_after_local_timeouts`, `rule_min_severity`, `category_min_severity`, `rule_family` | barème de sanctions, planchers de gravité, familles de comportement |
+| `moderation` | `timeout_duration_s`, `max_timeout_duration_s`, `ban_after_local_timeouts`, `rule_min_severity`, `category_min_severity`, `rule_family`, `permissive_rules` | barème de sanctions, planchers de gravité, familles de comportement, règles tolérantes jamais ajoutées par la vérification |
 | `hitl` | `authorized_moderators` | comptes habilités à approuver un bannissement |
 | `security` | `gorget_threshold`, `neutralize_injections`, `gorget_blocking`, `audit_log` | filtre d'entrée, neutralisation des instructions, journal d'audit |
 | `system_prompt` | aucune | prompt système de l'agent (mission, méthode, consignes de sécurité) |

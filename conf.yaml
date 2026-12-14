@@ -48,6 +48,10 @@ moderation:
     "Pas de spam abusif": spam
     "Pas de spoilers majeurs": spoiler
 
+  # Règles de chaîne qui TOLÈRENT un comportement : la vérification ne les ajoute jamais d'elle-même
+  permissive_rules: ["Trash talk autorisé", "Humour et provocations légères autorisés", "Publicité tolérée sous conditions",
+                     "Backseat gaming toléré", "Pas de spoilers majeurs"]
+
 hitl:
   # Seuls ces comptes peuvent approuver un bannissement ; toute autre identité vaut refus.
   # shortcut: liste statique dans la configuration ; en production, vérifier l'identité via l'IAM de la plateforme.

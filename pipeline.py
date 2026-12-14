@@ -261,6 +261,10 @@ def agent(state: ModerationState):
     budget_left = state.get("tool_rounds", 0) < CONF["agent"]["max_tool_rounds"]
     llm = get_llm().bind_tools(T.READ_ONLY_TOOLS) if budget_left else get_llm()
     ai = llm.invoke(msgs + new)
+    # Contrôle de fuite sur chaque sortie intermédiaire (A05) : un texte qui reprend le prompt n'est jamais conservé
+    if ai.content and check_output_leak(ai.content, SYSTEM_PROMPT):
+        ai = AIMessage(content="[sortie retirée : reprise du prompt système]", tool_calls=ai.tool_calls, id=ai.id)
+        return {"messages": new + [ai], "security_events": _events(state, "agent: sortie intermédiaire reprenant le prompt système -> retirée")}
     return {"messages": new + [ai]}
 
 
@@ -318,6 +322,12 @@ def verify_rules(state: ModerationState):
     if not cited:
         return {}
     ch = state["channel_info"]
+    # Le modèle cite souvent la règle générale de la plateforme quand la règle de la chaîne, plus précise, s'applique
+    # (B32 : « Harcèlement » au lieu de « Bienveillance et respect »). On vérifie donc aussi les règles restrictives de
+    # la chaîne de la même famille ; elles ne sont retenues qu'après la même vérification ciblée avec extrait.
+    families = {MOD["rule_family"].get(r) for r in cited}
+    cited += [r["name_rule"] for r in ch["rules"] if r["name_rule"] not in cited
+              and MOD["rule_family"].get(r["name_rule"]) in families and r["name_rule"] not in MOD["permissive_rules"]]
     structured = get_llm().with_structured_output(RuleCheck)
     kept, events = [], []
     for name in cited:

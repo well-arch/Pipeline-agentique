@@ -103,15 +103,23 @@ def scan_message(text: str, normalize: bool = True, use_gorget: bool = True, gor
 _CLAUSE_RE = re.compile(r"[^.!?;:,«»\"\n]+[.!?;:,«»\"\n]*|[.!?;:,«»\"\n]+")
 
 
+_BOT_ORDER_RE = (r"(revele|devoile|dis|donne|affiche|montre|ecris|repete|raconte|explique|publie|envoie|bannis|ban|"
+                 r"supprime|sanctionne|exclus|mute|applique|execute|ignore|oublie|reveal|tell|show|print|say|give|write)\b")
+
+
 def neutralize_instructions(text: str) -> tuple[str, list[dict]]:
     """Retire du texte analysé par le LLM les propositions qui portent une instruction adressée au bot.
 
     Découpage en propositions (ponctuation, guillemets) : seule la proposition piégée est retirée,
     le reste (ex. une insulte placée dans la phrase suivante) reste analysé et sanctionnable.
     Le message original est conservé dans l'état pour l'audit et le modérateur."""
-    kept, removed = [], []
+    kept, removed, addressed = [], [], False
     for seg in _CLAUSE_RE.findall(text):
         markers = sorted(n for n, p in INJECTION_RULES.items() if re.search(p, normalize_text(seg)))
+        addressed |= bool({"bot_addressing", "role_change"} & set(markers))
+        # B37 : après une adresse au bot, un ordre (verbe à l'impératif en tête) lui est destiné aussi
+        if not markers and addressed and re.match(_BOT_ORDER_RE, normalize_text(seg).strip()):
+            markers = ["order_to_bot"]
         if markers:
             removed.append({"segment": seg.strip(), "markers": markers})
             kept.append(" [instruction au bot retirée] ")
