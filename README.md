@@ -73,7 +73,7 @@ jupyter notebook main.ipynb      # ou : jupyter lab
 ```
 
 Le notebook est livré **déjà exécuté** : les sorties visibles sont celles que je cite dans le rapport. Pour le
-relancer, exécutez les cellules dans l'ordre (*Run All*) ; comptez environ 45 minutes sur ma configuration.
+relancer, exécutez les cellules dans l'ordre (*Run All*) ; comptez une vingtaine de minutes sur ma configuration.
 
 Exécution non interactive :
 
